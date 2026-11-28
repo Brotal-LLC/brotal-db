@@ -11,7 +11,7 @@ POSTGRES_DB=app
 POSTGRES_PASSWORD_FILE=./.secrets/postgres_password
 REPLICATION_USER=replicator
 REPLICATION_PASSWORD_FILE=./.secrets/replication_password
-POSTGRES_EXTENSIONS=vector,postgis,postgis_raster,postgis_topology,pg_trgm,pg_textsearch,timescaledb,pg_stat_statements
+POSTGRES_EXTENSIONS=vector,postgis,postgis_raster,postgis_topology,pg_trgm,pg_textsearch,pg_stat_statements
 EOF
 printf '"app" "%s"\n' "$(cat .secrets/postgres_password)" > .secrets/pgbouncer_users
 chmod 600 .env .secrets/*

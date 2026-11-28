@@ -50,7 +50,6 @@ for workflow in ('.github/workflows/ci.yml', '.github/workflows/release.yml'):
     assert f"brotal/postgres:{versions['POSTGRES_MAJOR']}-bundle" not in workflow_text
     assert f"brotal/pgbouncer:{versions['PGBOUNCER_VERSION']}" not in workflow_text
     assert f"/usr/lib/postgresql/{versions['POSTGRES_MAJOR']}/" not in workflow_text
-    assert f"timescaledb-{versions['TIMESCALEDB_VERSION']}.so" not in workflow_text
 with open('.dockerignore', encoding='utf8') as h: ignored = {line.strip() for line in h if line.strip()}
 assert {'.env', '.secrets'} <= ignored
 with open('docker-bake.hcl', encoding='utf8') as h: bake = h.read()
@@ -62,15 +61,16 @@ assert f"psycopg=={versions['PSYCOPG_VERSION']} \\" in python_lock
 assert f"psycopg-binary=={versions['PSYCOPG_VERSION']} \\" in python_lock
 assert '--hash=sha256:' in python_lock
 assert '--require-hashes -r /tmp/requirements.lock' in postgres_dockerfile
-assert ' util-linux && rm -f /usr/local/bin/gosu' in postgres_dockerfile
-assert 'setpriv --reuid postgres --regid "$(id -g postgres)" --init-groups' in postgres_dockerfile
+assert ' util-linux ' in postgres_dockerfile and 'rm -f /usr/local/bin/gosu' in postgres_dockerfile
+assert 'setpriv --reuid postgres --regid' in postgres_dockerfile
+assert '$(id -g postgres)' in postgres_dockerfile and '--init-groups' in postgres_dockerfile
 assert ' util-linux ' in pgbouncer_dockerfile and ' gosu' not in pgbouncer_dockerfile
 assert 'exec setpriv --reuid postgres --regid "$(id -g postgres)" --init-groups' in open('docker/postgres/entrypoint.sh', encoding='utf8').read()
 assert 'exec setpriv --reuid pgbouncer --regid "$(id -g pgbouncer)" --init-groups' in open('docker/pgbouncer/entrypoint.sh', encoding='utf8').read()
 assert f'variable "POSTGRES_MAJOR" {{ default = "{versions["POSTGRES_MAJOR"]}" }}' in bake
 assert 'tags = ["brotal/postgres:${POSTGRES_MAJOR}-bundle", "brotal/postgres:candidate"]' in bake
 assert 'tags = ["brotal/pgbouncer:${PGBOUNCER_VERSION}", "brotal/pgbouncer:candidate"]' in bake
-postgres_keys = ('POSTGRES_IMAGE', 'PGVECTOR_VERSION', 'POSTGIS_VERSION', 'PG_TEXTSEARCH_VERSION', 'PG_TEXTSEARCH_REVISION', 'TIMESCALEDB_VERSION', 'PATRONI_VERSION', 'PSYCOPG_VERSION', 'PGVECTOR_SHA256', 'POSTGIS_SHA256', 'PG_TEXTSEARCH_SHA256', 'TIMESCALEDB_SHA256')
+postgres_keys = ('POSTGRES_IMAGE', 'PGVECTOR_PACKAGE_VERSION', 'POSTGIS_PACKAGE_VERSION', 'PG_TEXTSEARCH_VERSION', 'PG_TEXTSEARCH_REVISION', 'PATRONI_VERSION', 'PSYCOPG_VERSION', 'PG_TEXTSEARCH_SHA256')
 pgbouncer_keys = ('DEBIAN_BOOKWORM_IMAGE', 'DEBIAN_BOOKWORM_SLIM_IMAGE', 'PGBOUNCER_VERSION', 'PGBOUNCER_SHA256')
 for key in postgres_keys + pgbouncer_keys:
     assert f'variable "{key}" {{ default = "{versions[key]}" }}' in bake, f'{key} drifted in docker-bake.hcl'

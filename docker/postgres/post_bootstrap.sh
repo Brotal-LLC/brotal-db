@@ -9,7 +9,7 @@ IFS=',' read -ra requested <<< "${POSTGRES_EXTENSIONS:-}"
 # Reject the whole request before creating a database or extension.
 for ext in "${requested[@]}"; do
   ext="${ext//[[:space:]]/}"; [[ -z "$ext" ]] && continue
-  case "$ext" in vector|postgis|postgis_raster|postgis_topology|pg_trgm|pg_textsearch|timescaledb|pg_stat_statements) ;;
+  case "$ext" in vector|postgis|postgis_raster|postgis_topology|pg_trgm|pg_textsearch|pg_stat_statements) ;;
     *) echo "extension not allowlisted: $ext" >&2; exit 64;;
   esac
 done
@@ -36,7 +36,7 @@ PY
 )"
 psql=(psql --no-password --username="$POSTGRES_USER" "$url_db" -v ON_ERROR_STOP=1)
 # Dependencies first; postgis_raster/topology depend on postgis.
-for ext in postgis postgis_raster postgis_topology vector pg_trgm pg_textsearch timescaledb pg_stat_statements; do
+for ext in postgis postgis_raster postgis_topology vector pg_trgm pg_textsearch pg_stat_statements; do
   for requested_ext in "${requested[@]}"; do
     requested_ext="${requested_ext//[[:space:]]/}"
     if [[ "$requested_ext" == "$ext" ]]; then "${psql[@]}" -c "CREATE EXTENSION IF NOT EXISTS \"$ext\""; break; fi

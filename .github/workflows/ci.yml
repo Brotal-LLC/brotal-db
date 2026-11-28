@@ -1,5 +1,8 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
 jobs:
   production-ha:
     runs-on: ubuntu-24.04
@@ -30,11 +33,11 @@ jobs:
           set -a
           . ./versions.env
           set +a
-          docker run --rm --entrypoint sh -e POSTGRES_MAJOR -e TIMESCALEDB_VERSION brotal/postgres:candidate -ec '
+          docker run --rm --entrypoint sh -e POSTGRES_MAJOR brotal/postgres:candidate -ec '
             patroni --version
             python3 -c "import psycopg"
             libdir="/usr/lib/postgresql/$POSTGRES_MAJOR/lib"
-            for f in "$libdir/vector.so" "$libdir/postgis-3.so" "$libdir/postgis_raster-3.so" "$libdir/postgis_topology-3.so" "$libdir/pg_textsearch.so" "$libdir/timescaledb-$TIMESCALEDB_VERSION.so"; do
+            for f in "$libdir/vector.so" "$libdir/postgis-3.so" "$libdir/postgis_raster-3.so" "$libdir/postgis_topology-3.so" "$libdir/pg_textsearch.so"; do
               test -f "$f"
               if ldd "$f" | grep -q "not found"; then exit 1; fi
             done

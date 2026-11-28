@@ -1,6 +1,6 @@
-# Brotal PostgreSQL 18 bundle
+# Brotal PostgreSQL 19 bundle
 
-A version-pinned PostgreSQL 18 Debian/bookworm image with pgvector, PostGIS (core/raster/topology), Timescale pg_textsearch, Apache-only TimescaleDB, Patroni, HAProxy and PgBouncer. Extension creation is opt-in and scoped to `POSTGRES_DB`; template1 is never modified.
+A version-pinned PostgreSQL 19 Debian/trixie image with pgvector, PostGIS (core, raster, and topology), pg_textsearch, and Patroni. The bundle also includes HAProxy and PgBouncer. Extension creation is opt-in and scoped to `POSTGRES_DB`; template1 is never modified.
 
 ## Quick start
 
@@ -8,7 +8,7 @@ A version-pinned PostgreSQL 18 Debian/bookworm image with pgvector, PostGIS (cor
 
 ## Published images
 
-Packages are published to GHCR as `ghcr.io/brotal-llc/brotal-db` and `ghcr.io/brotal-llc/brotal-db-pgbouncer`. Pushing an `18.*-bundle` tag publishes a signed multi-arch release.
+Packages are published to GHCR as `ghcr.io/brotal-llc/brotal-db` and `ghcr.io/brotal-llc/brotal-db-pgbouncer`. Pushing a `19.*-bundle` tag publishes a signed multi-arch release.
 
 ## HA demo
 
@@ -18,11 +18,18 @@ HAProxy sends TCP traffic only to Patroni `/primary`; REST and etcd stay interna
 
 ## Compatibility and security
 
-Versions are centralized in `versions.env`; the image builds exact PostgreSQL 18 extension releases. TimescaleDB is built with `APACHE_ONLY=ON` and telemetry disabled; TSL-only features are intentionally absent. `pg_trgm` is the correct spelling (not “pg_tgrm”). Passwords use strict `*_FILE` expansion; client-facing paths use SCRAM, and database clusters enable data checksums. Never commit `.env` or `.secrets`.
+Versions are centralized in `versions.env`. The image installs pinned PGDG builds of pgvector and PostGIS, and compiles pg_textsearch against the selected PostgreSQL server headers. Passwords use strict `*_FILE` expansion, client-facing paths use SCRAM, and database clusters enable data checksums. Never commit `.env` or `.secrets`.
+
+PostgreSQL removed SQL/PGQ before the 19.0 release. This bundle has no
+`GRAPH_TABLE` or `CREATE PROPERTY GRAPH` syntax.
+[PostgreSQL SQL/PGQ revert](https://www.postgresql.org/message-id/E1x3f62-00000003sxF-0zQO%40gemulon.postgresql.org)
 
 ## Verification status
 
-Verified locally on amd64: both final images build and load; standalone initializes all eight requested extensions, passes the SQL smoke suite, and restarts cleanly; the three-node Patroni stack bootstraps, serves the extension suite through PgBouncer/HAProxy, promotes a replica after leader loss, and rejoins the old leader with replicated data. Static validation also covers YAML/Compose rendering, Dockerfile outlines, shell syntax, and Patroni rendering. CI remains the gate for arm64 builds, vulnerability policy, release manifests, provenance, SBOMs, and signing.
+Use `make config-lint`, `make smoke`, and `make ha-test` to validate configuration,
+the seven extensions, and Patroni failover and rejoin. The release workflow builds
+both architectures, applies the vulnerability policy, and publishes signed
+manifests with provenance and SBOMs.
 
 ## Operations
 

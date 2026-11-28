@@ -1,26 +1,22 @@
 # Defaults mirror versions.env; validation rejects drift and release builds inject versions.env values.
-variable "POSTGRES_MAJOR" { default = "18" }
-variable "POSTGRES_IMAGE" { default = "postgres:18.6-bookworm@sha256:1c59e2c3c818eaa0f0628f695b36e7c9e362d6b219b36a54a32df645cbd7e1af" }
+variable "POSTGRES_MAJOR" { default = "19" }
+variable "POSTGRES_IMAGE" { default = "postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e" }
 variable "DEBIAN_BOOKWORM_IMAGE" { default = "debian:bookworm@sha256:6ebd97fa83deb272194a2cf015b3d26a4d538e9ad3a7a79d544c8af5b0a01443" }
 variable "DEBIAN_BOOKWORM_SLIM_IMAGE" { default = "debian:bookworm-slim@sha256:88200866dfff7ea7f5cbcb6ec7c8a701889efe6fe859fe64d6990e4b07ea4171" }
-variable "PGVECTOR_VERSION" { default = "0.8.6" }
-variable "POSTGIS_VERSION" { default = "3.6.1" }
-variable "PG_TEXTSEARCH_REVISION" { default = "fa142d049d08eac45a263f5abc250c8877ae076e" }
-variable "PG_TEXTSEARCH_VERSION" { default = "1.5.1" }
-variable "TIMESCALEDB_VERSION" { default = "2.29.2" }
+variable "PGVECTOR_PACKAGE_VERSION" { default = "0.8.7-2.pgdg13+1" }
+variable "POSTGIS_PACKAGE_VERSION" { default = "3.7.0+dfsg-2.pgdg13+1" }
+variable "PG_TEXTSEARCH_REVISION" { default = "8827063c73f53fd90433dd6371db53c13d0a9c59" }
+variable "PG_TEXTSEARCH_VERSION" { default = "1.6.0" }
 variable "PATRONI_VERSION" { default = "4.1.5" }
 variable "PSYCOPG_VERSION" { default = "3.3.4" }
 variable "PGBOUNCER_VERSION" { default = "1.25.2" }
-variable "PGVECTOR_SHA256" { default = "10bf9938906e5d643bbc4a7eea104b6f57ba4898e5b76b20e60484ea1d5a7f8f" }
-variable "POSTGIS_SHA256" { default = "ec0cfaab475630106211d180d71df46782e41e10b6dffe91d79ca818ecd2cbb4" }
-variable "PG_TEXTSEARCH_SHA256" { default = "445a546810cbc17e15d05ff8a391f1b693eab382a2ef6efbf72e1c37fa0c48d0" }
-variable "TIMESCALEDB_SHA256" { default = "3817f8acb8e167bf22b873a4c4e17d801089ed5a34c232eedd4f86dc222c8dc6" }
+variable "PG_TEXTSEARCH_SHA256" { default = "fea329410b7e3cb99b65375c418b9b88ac0e45f2b1f8dbd6500a77a0b7a24668" }
 variable "PGBOUNCER_SHA256" { default = "924ad35113fd0a71c8e2dbe85b5d03445532e2b7b37a9f8a48983beea238b332" }
 group "default" { targets = ["postgres", "pgbouncer"] }
 target "postgres" {
   context = "."
   dockerfile = "docker/postgres/Dockerfile"
-  args = { POSTGRES_IMAGE=POSTGRES_IMAGE, PGVECTOR_VERSION=PGVECTOR_VERSION, POSTGIS_VERSION=POSTGIS_VERSION, PG_TEXTSEARCH_VERSION=PG_TEXTSEARCH_VERSION, PG_TEXTSEARCH_REVISION=PG_TEXTSEARCH_REVISION, TIMESCALEDB_VERSION=TIMESCALEDB_VERSION, PATRONI_VERSION=PATRONI_VERSION, PSYCOPG_VERSION=PSYCOPG_VERSION, PGVECTOR_SHA256=PGVECTOR_SHA256, POSTGIS_SHA256=POSTGIS_SHA256, PG_TEXTSEARCH_SHA256=PG_TEXTSEARCH_SHA256, TIMESCALEDB_SHA256=TIMESCALEDB_SHA256 }
+  args = { POSTGRES_IMAGE=POSTGRES_IMAGE, PGVECTOR_PACKAGE_VERSION=PGVECTOR_PACKAGE_VERSION, POSTGIS_PACKAGE_VERSION=POSTGIS_PACKAGE_VERSION, PG_TEXTSEARCH_VERSION=PG_TEXTSEARCH_VERSION, PG_TEXTSEARCH_REVISION=PG_TEXTSEARCH_REVISION, PATRONI_VERSION=PATRONI_VERSION, PSYCOPG_VERSION=PSYCOPG_VERSION, PG_TEXTSEARCH_SHA256=PG_TEXTSEARCH_SHA256 }
   tags = ["brotal/postgres:${POSTGRES_MAJOR}-bundle", "brotal/postgres:candidate"]
 }
 target "pgbouncer" {

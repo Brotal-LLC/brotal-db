@@ -13,12 +13,20 @@ POSTGRES_PASSWORD="$(file_value POSTGRES_PASSWORD)"
 export POSTGRES_PASSWORD
 unset POSTGRES_PASSWORD_FILE
 : "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
-: "${DB_MODE:=standalone}"; export PGDATA="${PGDATA:-/var/lib/postgresql/18/data}"
+: "${DB_MODE:=standalone}"; export PGDATA="${PGDATA:-/var/lib/postgresql/19/data}"
+if [[ -f "$PGDATA/PG_VERSION" ]] && [[ "$(<"$PGDATA/PG_VERSION")" != "$PG_MAJOR" ]]; then
+  echo "PGDATA is from a different major version. Migrate it before starting PostgreSQL $PG_MAJOR." >&2
+  exit 64
+fi
+if [[ ! -f "$PGDATA/PG_VERSION" && -f /var/lib/postgresql/18/data/PG_VERSION ]]; then
+  echo "Found a PostgreSQL 18 cluster on this volume. Migrate it before using the PostgreSQL 19 bundle." >&2
+  exit 64
+fi
 case "$DB_MODE" in
   standalone)
     export POSTGRES_INITDB_ARGS="${POSTGRES_INITDB_ARGS:---data-checksums}"
     export POSTGRES_HOST_AUTH_METHOD=scram-sha-256
-    preload="${POSTGRES_SHARED_PRELOAD_LIBRARIES:-timescaledb,pg_textsearch,pg_stat_statements}"
+    preload="${POSTGRES_SHARED_PRELOAD_LIBRARIES:-pg_textsearch,pg_stat_statements}"
     # Never touch empty PGDATA: the official entrypoint uses emptiness to decide when to initdb.
     if [[ "${1:-postgres}" == postgres ]]; then
       set -- "$@" -c "shared_preload_libraries=$preload"

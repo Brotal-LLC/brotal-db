@@ -8,7 +8,7 @@ out = sys.argv[1]
 def q(value):
     return json.dumps(value)
 name = os.environ['PATRONI_NAME']
-pgdata = os.environ.get('PGDATA', '/var/lib/postgresql/18/data')
+pgdata = os.environ.get('PGDATA', '/var/lib/postgresql/19/data')
 lines = f'''scope: brotal
 name: {q(name)}
 restapi:
@@ -33,7 +33,7 @@ bootstrap:
         wal_log_hints: 'on'
         max_wal_senders: 10
         max_replication_slots: 10
-        shared_preload_libraries: timescaledb,pg_textsearch,pg_stat_statements
+        shared_preload_libraries: pg_textsearch,pg_stat_statements
         password_encryption: scram-sha-256
       pg_hba:
         - local all all scram-sha-256

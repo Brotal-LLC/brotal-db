@@ -1,7 +1,7 @@
 name: release
 on:
   push:
-    tags: ['18.*-bundle']
+    tags: ['19.*-bundle']
 env:
   REGISTRY: ghcr.io
 jobs:
@@ -21,11 +21,11 @@ jobs:
           set -a
           . ./versions.env
           set +a
-          docker run --rm --entrypoint sh -e POSTGRES_MAJOR -e TIMESCALEDB_VERSION brotal/postgres:candidate -ec '
+          docker run --rm --entrypoint sh -e POSTGRES_MAJOR brotal/postgres:candidate -ec '
             patroni --version
             python3 -c "import psycopg"
             libdir="/usr/lib/postgresql/$POSTGRES_MAJOR/lib"
-            for f in "$libdir/vector.so" "$libdir/postgis-3.so" "$libdir/postgis_raster-3.so" "$libdir/postgis_topology-3.so" "$libdir/pg_textsearch.so" "$libdir/timescaledb-$TIMESCALEDB_VERSION.so"; do
+            for f in "$libdir/vector.so" "$libdir/postgis-3.so" "$libdir/postgis_raster-3.so" "$libdir/postgis_topology-3.so" "$libdir/pg_textsearch.so"; do
               test -f "$f"
               if ldd "$f" | grep -q "not found"; then exit 1; fi
             done
@@ -92,10 +92,9 @@ jobs:
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.version=$TAG" \
             --build-arg POSTGRES_IMAGE="$POSTGRES_IMAGE" \
-            --build-arg PGVECTOR_VERSION="$PGVECTOR_VERSION" --build-arg PGVECTOR_SHA256="$PGVECTOR_SHA256" \
-            --build-arg POSTGIS_VERSION="$POSTGIS_VERSION" --build-arg POSTGIS_SHA256="$POSTGIS_SHA256" \
-            --build-arg PG_TEXTSEARCH_VERSION="$PG_TEXTSEARCH_VERSION" --build-arg PG_TEXTSEARCH_SHA256="$PG_TEXTSEARCH_SHA256" \
-            --build-arg TIMESCALEDB_VERSION="$TIMESCALEDB_VERSION" --build-arg TIMESCALEDB_SHA256="$TIMESCALEDB_SHA256" \
+            --build-arg PGVECTOR_PACKAGE_VERSION="$PGVECTOR_PACKAGE_VERSION" \
+            --build-arg POSTGIS_PACKAGE_VERSION="$POSTGIS_PACKAGE_VERSION" \
+            --build-arg PG_TEXTSEARCH_REVISION="$PG_TEXTSEARCH_REVISION" --build-arg PG_TEXTSEARCH_VERSION="$PG_TEXTSEARCH_VERSION" --build-arg PG_TEXTSEARCH_SHA256="$PG_TEXTSEARCH_SHA256" \
             --build-arg PATRONI_VERSION="$PATRONI_VERSION" --build-arg PSYCOPG_VERSION="$PSYCOPG_VERSION" \
             -f docker/postgres/Dockerfile .
           docker buildx build --platform "$PLATFORM" --tag "$pool" --push --provenance=true --sbom=true \
