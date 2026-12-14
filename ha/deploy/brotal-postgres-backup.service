@@ -1,0 +1,14 @@
+[Unit]
+Description=Brotal PostgreSQL nightly recovery checkpoint
+Requires=docker.service
+After=docker.service local-fs.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/postgres-ha/backup.env
+ExecStart=/usr/bin/python3 /usr/local/lib/postgres-ha/backup-nightly.py --root ${BACKUP_ROOT} --mount ${BACKUP_MOUNT} --mount-source ${BACKUP_MOUNT_SOURCE} --recipient /etc/postgres-ha/backup-recipient.pem --patroni-url ${BACKUP_PATRONI_URL} --standby-database ${BACKUP_STANDBY_DATABASE}
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=6h

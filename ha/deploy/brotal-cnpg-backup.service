@@ -1,0 +1,13 @@
+[Unit]
+Description=Brotal CNPG encrypted logical recovery checkpoint
+Requires=k3s.service
+After=k3s.service local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/postgres-ha/backup-cnpg.py --config /etc/postgres-ha/cnpg-backup.json
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=6h
